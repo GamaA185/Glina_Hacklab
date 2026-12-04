@@ -1,0 +1,11 @@
+FICTÍCIO • HackLab Glina | Comprovante de endereço — caso K03 | v1.0
+
+Identificador do dossiê apresentado: TESTE-001
+Titular do comprovante: Pessoa Beta
+Endereço do comprovante: Alameda das Cotas, 42, Vila Exemplo, Município Fictício.
+Emitente fictício: Serviço de Água de Vila Exemplo.
+Competência didática: novembro de 2026.
+
+O nome apresentado diverge da ficha de Pessoa Alfa. O caso requer revisão.
+
+Documento inventado para o HackLab. Não identifica ninguém e não contém CPF.

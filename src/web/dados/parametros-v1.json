@@ -1,0 +1,31 @@
+{
+  "versao": "1.1",
+  "aviso": "FICTÍCIO. Parâmetros didáticos; não são taxas, alíquotas ou condições reais.",
+  "baseTributo": "Aporte em reais, descontado antes da conversão.",
+  "precisao": "Aritmética decimal com 60 algarismos. Só a exibição é arredondada: duas casas, metade para cima. Se a soma dos custos exibidos variar 1 centavo, o ajuste fica no spread.",
+  "regraCotas": "Somente cotas inteiras, arredondadas para baixo. O que não compra uma cota continua em dólar no nome da pessoa.",
+  "compra": {
+    "cotacaoReferenciaBrlPorUsd": "5.00",
+    "tributoFracao": "0.01",
+    "spreadFracao": "0.02",
+    "tarifaUsd": "10.00",
+    "precoCotaUsd": "10.00"
+  },
+  "resgate": {
+    "cotacaoReferenciaBrlPorUsd": "5.00",
+    "tributoFracao": "0.00",
+    "spreadFracao": "0.02",
+    "tarifaUsd": "10.00",
+    "precoCotaUsd": "10.00"
+  },
+  "cenarios": [
+    { "id": "A", "nome": "Cenário de referência" },
+    {
+      "id": "B",
+      "nome": "Cotação do dólar maior",
+      "compra": { "cotacaoReferenciaBrlPorUsd": "5.50" },
+      "resgate": { "cotacaoReferenciaBrlPorUsd": "5.50" }
+    },
+    { "id": "C", "nome": "Tarifa de compra maior", "compra": { "tarifaUsd": "15.00" } }
+  ]
+}

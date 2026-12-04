@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#16323d">
+  <meta name="description" content="Diga quanto quer investir e veja quanto vira em dólar, quanto custa cada etapa, quantas cotas você recebe e onde fica a sobra.">
+  <title>Quanto vira em dólar?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%2316323d'/%3E%3Ccircle cx='16' cy='17' r='8' fill='%23e8743f'/%3E%3Ccircle cx='33' cy='17' r='8' fill='%23e09a2b'/%3E%3Ccircle cx='24' cy='33' r='8' fill='%239cc3d3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<!-- Textura de massinha: deforma a borda, dá volume e marca de dedo. -->
+<svg width="0" height="0" class="filtros" aria-hidden="true"><defs>
+  <filter id="massa" filterUnits="userSpaceOnUse" x="-16" y="-14" width="110" height="136" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="2" seed="11" result="onda"/>
+    <feDisplacementMap in="SourceGraphic" in2="onda" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation=".7" result="forma"/>
+    <feGaussianBlur in="forma" stdDeviation="3.6" result="volume"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="3"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 0 0 0 0" result="dedo"/>
+    <feComposite in="volume" in2="dedo" operator="arithmetic" k2="1" k3="-.4" result="relevo"/>
+    <feDiffuseLighting in="relevo" surfaceScale="5" diffuseConstant="1.2" lighting-color="#fff" result="luz"><feDistantLight azimuth="240" elevation="56"/></feDiffuseLighting>
+    <feComposite in="forma" in2="luz" operator="arithmetic" k1=".72" k2=".32"/>
+    <feComposite in2="forma" operator="in"/>
+    <feDropShadow dx="1.5" dy="3" stdDeviation="1.8" flood-color="#14313c" flood-opacity=".3"/>
+  </filter>
+  <filter id="bolinha" x="-5%" y="-20%" width="110%" height="150%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="7" result="onda"/>
+    <feDisplacementMap in="SourceGraphic" in2="onda" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation=".45" result="forma"/>
+    <feGaussianBlur in="forma" stdDeviation="1.7" result="volume"/>
+    <feDiffuseLighting in="volume" surfaceScale="3" diffuseConstant="1.2" lighting-color="#fff" result="luz"><feDistantLight azimuth="240" elevation="56"/></feDiffuseLighting>
+    <feComposite in="forma" in2="luz" operator="arithmetic" k1=".72" k2=".32"/>
+    <feComposite in2="forma" operator="in"/>
+    <feDropShadow dx=".4" dy="1" stdDeviation=".7" flood-color="#14313c" flood-opacity=".3"/>
+  </filter>
+</defs></svg>
+<a class="pular" href="#simular">Ir para o simulador</a>
+<header class="topo">
+  <div class="miolo">
+    <a class="marca" id="marca" href="#simular"><span class="pilha" aria-hidden="true"><i style="--c:#e2a13a"></i><i style="--c:#e0705f"></i><i style="--c:#49b3d6"></i></span><span id="marcaTexto">Quanto vira em dólar?</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="secoes">Menu</button>
+    <nav id="secoes" aria-label="Seções"><a href="#dias">Outro dia</a><a href="#instituicoes">Instituições</a><a href="#explica">Explica você</a><a href="#carteira">Carteira</a><a href="#conferir-conta">Conferir a conta</a></nav>
+  </div>
+</header>
+<main>
+  <section id="simular" class="abertura" aria-labelledby="pergunta">
+    <div class="miolo duas">
+      <div class="entrada">
+        <h1 id="pergunta"><label for="aporte">Quanto você quer investir?</label></h1>
+        <div class="campo"><span aria-hidden="true">R$</span><input id="aporte" inputmode="decimal" autocomplete="off" value="1.000,00" aria-describedby="erro"></div>
+        <p id="erro" class="erro" role="status"></p>
+        <div class="atalhos" id="presets" role="group" aria-label="Valores de exemplo"><button type="button" data-valor="1.000,00">R$ 1 mil</button><button type="button" data-valor="10.200,00">R$ 10,2 mil</button><button type="button" data-valor="15.000,00">R$ 15 mil</button></div>
+        <div class="convite">
+          <img src="./assets/lina/ola.webp" width="278" height="560" alt="Lina acenando, com sua caixa de massinha">
+          <div><p>Pense no seu dinheiro como 100 massinhas. Eu mostro para onde cada uma vai.</p><button type="button" class="principal" id="abrirHistoria">Ver a história em 5 telas</button></div>
+        </div>
+      </div>
+      <div>
+      <article class="recibo" id="recibo" aria-labelledby="reciboTitulo">
+        <div class="reciboTopo">
+          <p id="reciboTipo"></p>
+          <h2 id="reciboTitulo" aria-live="polite" tabindex="-1">Calculando</h2>
+          <p id="oQueE"></p>
+        </div>
+        <div id="reciboCorpo">
+          <h3 class="caminhoTitulo" id="caminhoTitulo"></h3>
+          <div id="etapas" class="etapas"></div>
+          <div id="pilhas" class="pilhas"></div>
+        </div>
+      </article>
+        <div class="recibo depois" id="reciboDepois">
+          <details class="dobra"><summary>Ver a conta de cada etapa</summary><ol id="contas"></ol></details>
+          <p id="alerta" class="aviso" role="status"></p>
+          <div class="acoes"><button type="button" class="principal" id="iniciarRodada">Simular a compra com Pix</button><button type="button" id="resgatar">E se eu resgatar?</button></div>
+          <div class="miudezas"><span id="contexto"></span><button type="button" class="texto" id="compartilhar">Copiar link</button></div>
+          <details class="limite"><summary>Definir um limite de custo</summary><div><label for="limite">Avise se o custo passar de (R$)</label><input id="limite" inputmode="decimal" placeholder="350,00" autocomplete="off"></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dias" class="bloco" aria-labelledby="diasTitulo">
+    <div class="miolo">
+      <h2 id="diasTitulo">E se fosse outro dia?</h2>
+      <p class="resposta" id="diasFrase" aria-live="polite"></p>
+      <div class="diasGrade">
+        <div>
+          <div id="diasGrafico"></div>
+          <label for="dia" id="diaRotulo"></label>
+          <input type="range" id="dia" min="1" max="30" value="30">
+          <p class="nota">Câmbio de um mês inventado pela equipe.</p>
+        </div>
+        <div><table id="diasTabela"></table><button type="button" id="usarDia"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="instituicoes" class="bloco claro" aria-labelledby="instTitulo">
+    <div class="miolo">
+      <h2 id="instTitulo">E se fosse em outra instituição?</h2>
+      <p class="resposta" id="insight" aria-live="polite"></p>
+      <div class="rolagem"><table id="ofertas"></table></div>
+      <p class="nota">As três instituições são fictícias.</p>
+    </div>
+  </section>
+
+  <section id="explica" class="bloco forno" aria-labelledby="explicaTitulo">
+    <div class="miolo explicaGrade">
+      <img src="./assets/lina/pensando.webp" width="277" height="560" alt="" loading="lazy">
+      <div><h2 id="explicaTitulo">Agora explica você</h2><div id="desafio"></div></div>
+    </div>
+  </section>
+
+  <section id="carteira" class="bloco" aria-labelledby="walletTitle">
+    <div class="miolo">
+      <div class="tituloLinha"><div><h2 id="walletTitle" tabindex="-1">Depois do recibo, a carteira</h2><p class="resposta">Compre com um Pix de mentira, veja suas cotas Buyiticoinn e teste o resgate. Nada sai do seu navegador.</p></div><button id="ocultarSaldo" type="button" aria-pressed="false">Ocultar valores</button></div>
+      <dl class="saldos"><div><dt>Valor aplicado</dt><dd id="saldoAplicado" class="valorPrivado"></dd></div><div><dt>Cotas Buyiticoinn</dt><dd id="totalCotas" class="valorPrivado"></dd></div><div><dt>Sobra em dólar</dt><dd id="saldoDolar" class="valorPrivado"></dd></div></dl>
+      <div class="carteiraGrade">
+        <div class="palco"><div id="walletContent"></div><p id="walletMsg" class="erro" role="status"></p></div>
+        <aside><h3>Suas rodadas</h3><div id="walletList"></div>
+          <details class="dobra"><summary>O que é uma cota tokenizada?</summary><div><p>É um pedaço de um fundo, com o dono anotado em um registro digital. Aqui, cada unidade é uma cota fictícia Buyiticoinn.</p><p><a href="https://etherscan.io/token/0x7712c34205737192402172409a8f7ccef8aa2aec" target="_blank" rel="noopener noreferrer">Ver um exemplo real no Etherscan (abre em nova aba)</a></p></div></details>
+        </aside>
+      </div>
+      <div class="carteiraGrade" id="painelPosicao" hidden>
+        <div><h3>Um cenário inventado de 12 meses</h3><p class="nota">Esta trajetória termina 25% acima, por escolha da equipe. Uma cota de verdade pode cair.</p><div id="buyChart"></div><details class="dobra"><summary>Ver os 12 meses em tabela</summary><table id="anoTabela"></table></details></div>
+        <div><h3>Extrato</h3><div id="activityList"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="conferir-conta" class="bloco claro" aria-labelledby="contaTitulo">
+    <div class="miolo">
+      <h2 id="contaTitulo">Confira a conta</h2>
+      <p class="resposta">Com os mesmos dados, qualquer pessoa chega ao mesmo número de cotas. Esta é a ordem das cobranças.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela de parâmetros"><table id="parametros"></table></div>
+      <div class="regras" id="regras"></div>
+      <div class="conferirGrade">
+        <div><h3>Refaça os exemplos</h3><p>Os três partem de R$ 10.200. No B, o dólar custa R$ 5,50. No C, a taxa sobe para US$ 15.</p><div id="exemplos" class="atalhos"><button type="button" data-kit="A">Exemplo A</button><button type="button" data-kit="B">Exemplo B</button><button type="button" data-kit="C">Exemplo C</button></div></div>
+        <div><h3>Leve a conta com você</h3><p>A planilha tem fórmulas próprias, que não usam o código do site.</p><p><a href="./materiais/conferencia.xlsx" download>Baixar a planilha</a></p><p><a id="baixarMemoria" download="memoria-de-calculo.json" href="#conferir-conta">Baixar a memória deste recibo</a></p></div>
+        <div class="kyc"><h3>Documentos fictícios</h3><label for="kyc">Situação de Pessoa Alfa</label><select id="kyc"><option value="completo">K01: tudo entregue</option><option value="pendente">K02: falta um comprovante</option><option value="revisao">K03: nome diferente</option></select><div id="docs"></div><p id="kycInfo" role="status"></p><p class="nota">Receber os documentos não confirma a identidade de ninguém. E uma pendência não muda o custo nem as cotas.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="miolo rodape"><p>Projeto educativo para o HackLab Glina 2026, Desafio 02. Valores, instituições e documentos são fictícios. Não é recomendação de investimento.</p><a href="#simular">Voltar ao simulador</a></footer>
+
+<dialog id="historia" aria-labelledby="hTitulo">
+  <div class="hTopo"><ol id="hBarra" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol><button type="button" class="texto" id="hFechar">Fechar</button></div>
+  <div class="hCena">
+    <div class="hLina">
+      <img src="./assets/lina/explicando.webp" alt="" data-tela="0"><img src="./assets/lina/comparando.webp" alt="" data-tela="1"><img src="./assets/lina/alerta.webp" alt="" data-tela="2"><img src="./assets/lina/cofrinho.webp" alt="" data-tela="3"><img src="./assets/lina/comemorando.webp" alt="" data-tela="4">
+    </div>
+    <div class="hTexto"><p id="hPasso"></p><h2 id="hTitulo" tabindex="-1"></h2><p id="hFrase"></p><p class="hValores" id="hValores"></p></div>
+    <div class="hMesa"><div><p id="hFicaTexto"></p><div id="hFica"></div></div><div><p id="hFoiTexto"></p><div id="hFoi"></div></div></div>
+  </div>
+  <div class="hAcoes"><button type="button" id="hVoltar">Voltar</button><button type="button" class="principal" id="hSeguir">Continuar</button></div>
+</dialog>
+<script type="module" src="./app.js"></script>
+</body></html>

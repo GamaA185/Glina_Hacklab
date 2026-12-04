@@ -1,0 +1,10 @@
+FICTÍCIO • HackLab Glina | Ficha cadastral | v1.0
+
+Identificador do dossiê: TESTE-001
+Titular: Pessoa Alfa
+Atividade declarada: elaboração de ilustrações didáticas.
+Endereço declarado: Alameda das Cotas, 42, Vila Exemplo, Município Fictício.
+
+Finalidade: comparar o titular e o endereço com os demais documentos desta atividade educativa.
+
+Documento inventado para o HackLab. Não identifica ninguém e não contém CPF.

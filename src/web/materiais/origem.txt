@@ -1,0 +1,11 @@
+FICTÍCIO • HackLab Glina | Declaração de origem dos recursos | v1.0
+
+Identificador do dossiê: TESTE-001
+Declarante: Pessoa Alfa
+Origem declarada: economias de trabalhos de ilustração didática.
+Valor ilustrativo do dossiê: R$ 10.200,00.
+Finalidade declarada: participar do exercício de compra de cotas.
+
+Este valor pertence ao exemplo documental. O aporte do simulador pode ser alterado livremente.
+
+Documento inventado para o HackLab. Não identifica ninguém e não contém CPF.

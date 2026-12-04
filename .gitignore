@@ -1,0 +1,27 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Frontend
+node_modules/
+dist/
+
+# Local configuration and generated files
+.env
+.env.*
+!.env.example
+*.log
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Vídeo: vai por link público, não pelo repositório
+*.mp4
+*.mov

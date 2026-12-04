@@ -1,0 +1,10 @@
+{
+  "name": "Quanto vira em dólar?",
+  "id": "1638472350124069275",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "main": "importar.js",
+  "ui": "telas.html",
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
