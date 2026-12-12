@@ -23,8 +23,8 @@ function caminhoDaCompra(resultado, adicionalUsd) {
     custoBrl: c.total, dolaresUsd: r.convertidoUsd, precoCotaUsd: r.precoCotaUsd,
     referencia: r.cotacaoReferenciaBrlPorUsd, efetiva: r.cotacaoEfetivaBrlPorUsd,
     linhas: [
-      { id: "iof", nome: "IOF simulado", custo: c.tributo, antes: brl(r.aporteBrl), depois: brl(aposIof),
-        frase: "O imposto de faz de conta leva " + iof + ".",
+      { id: "iof", nome: "IOF", custo: c.tributo, antes: brl(r.aporteBrl), depois: brl(aposIof),
+        frase: "O imposto sobre a operação leva " + iof + ".",
         conta: brl(r.aporteBrl) + " × " + iof + " = " + brl(c.tributo) + "." },
       { id: "cambio", nome: "Câmbio", custo: null, antes: brl(aposIof), depois: usd(semSpread),
         frase: "Neste dia, o dólar vale " + ref + ".",
@@ -46,7 +46,7 @@ function caminhoDaCompra(resultado, adicionalUsd) {
     partes: [
       { id: "cotas", nome: "Virou cota", valor: r.valorCotasBrl },
       { id: "sobra", nome: "Sobra em dólar", valor: valorSobraBrl },
-      { id: "iof", nome: "IOF simulado", valor: c.tributo },
+      { id: "iof", nome: "IOF", valor: c.tributo },
       { id: "spread", nome: "Spread", valor: c.spread },
       { id: "taxa", nome: "Taxa", valor: c.tarifa },
     ],
@@ -74,13 +74,13 @@ function caminhoDoResgate(resultado) {
         frase: "Na volta, quem troca paga " + margem + " a menos por dólar.",
         conta: ref + " − " + margem + " = " + taxa(r.cotacaoEfetivaBrlPorUsd) + ". " + usd(r.liquidoUsd) + " × "
           + taxa(r.cotacaoEfetivaBrlPorUsd) + " = " + brl(r.convertidoBrl) + "." },
-      { id: "iof", nome: "Imposto simulado", custo: c.tributo, antes: brl(r.convertidoBrl), depois: brl(r.recebidoBrl),
-        frase: zero(c.tributo) ? "Neste exemplo, a saída não tem imposto." : "O imposto simulado leva " + brl(c.tributo) + ".",
+      { id: "iof", nome: "Imposto", custo: c.tributo, antes: brl(r.convertidoBrl), depois: brl(r.recebidoBrl),
+        frase: zero(c.tributo) ? "Na saída não há cobrança de imposto." : "O imposto leva " + brl(c.tributo) + ".",
         conta: brl(r.convertidoBrl) + " − " + brl(c.tributo) + " = " + brl(r.recebidoBrl) + "." },
     ],
     partes: [
       { id: "cotas", nome: "Volta para você", valor: r.recebidoBrl },
-      { id: "iof", nome: "Imposto simulado", valor: c.tributo },
+      { id: "iof", nome: "Imposto", valor: c.tributo },
       { id: "spread", nome: "Spread", valor: c.spread },
       { id: "taxa", nome: "Taxa", valor: c.tarifa },
     ],
@@ -117,7 +117,7 @@ export function criarPerguntas(caminho) {
   return [
     { id: "custo", texto: "Quanto você pagou de custo, no total?",
       opcoes: [{ texto: brl(iof) }, { texto: brl(custoBrl), certa: true }, { texto: brl(inicial) }],
-      explica: "O custo total é " + brl(custoBrl) + ": IOF simulado, spread e taxa somados." },
+      explica: "O custo total é " + brl(custoBrl) + ": IOF, spread e taxa somados." },
     { id: "cotas", texto: "Por que você recebeu " + unidades(cotas) + "?",
       opcoes: [{ texto: "Porque, depois dos custos, o que restou em dólar compra essa quantidade inteira.", certa: true },
         { texto: "Porque todo mundo recebe a mesma quantidade." },

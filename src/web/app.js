@@ -4,6 +4,7 @@ import { tracarCaminho, contarMassinhas, compararDias } from "./caminho.mjs";
 import { brl, usd, taxa, pct, fmt, unidades, escapar } from "./formato.mjs";
 import { numeroDeMassinha, pilha } from "./massinhas.mjs";
 import { desenharLinha } from "./grafico.mjs";
+import { iniciarCena3D } from "./cena3d.mjs";
 import { iniciarHistoria } from "./historia.mjs";
 import { iniciarDesafio } from "./desafio.mjs";
 import { iniciarCarteira } from "./carteira.mjs";
@@ -13,7 +14,9 @@ const $ = (id) => document.getElementById(id);
 const offline = globalThis.glinaOffline;
 const SEM_OPERACAO = ["SALDO_INSUFICIENTE_TARIFA", "APORTE_INVALIDO"];
 const estado = { proposta: "ipe", dia: 1, outroDia: 30, modo: "compra" };
-let longe = false, base, cambio, atual = null, caminhoCompra = null, caminhoAtual = null, link = "", reiniciarDesafio = () => {};
+let heroVisivel = true, reciboVisivel = false;
+let base, cambio, atual = null, caminhoCompra = null, caminhoAtual = null, link = "";
+let reiniciarDesafio = () => {}, cena3d = null, historia = null;
 
 async function json(caminho) {
   if (offline) return offline.dados[caminho];
@@ -45,12 +48,35 @@ function mostrarResultado(c) {
   alvo.innerHTML = '<span class="sr">' + c.final + '</span><span class="resultado" aria-hidden="true">' + (compra ? "" : "<b>R$</b>")
     + numeroDeMassinha(numero) + (compra ? "<b>" + (c.cotas === "1" ? "cota" : "cotas") + "</b>" : "") + "</span>";
 }
+
+function mostrarHeroResumo(resultado) {
+  if (!resultado || !caminhoAtual) {
+    $("heroDolar").textContent = "Informe um valor válido para ver a conversão em dólar.";
+    $("heroResultado").textContent = "—";
+    $("heroCusto").textContent = "";
+    $("heroSobra").textContent = "";
+    return;
+  }
+  const c = caminhoAtual, compra = c.operacao === "compra", r = resultado.recibo;
+  if (compra) {
+    $("heroDolar").textContent = "Seus " + brl(c.inicial) + " viram " + usd(r.liquidoUsd) + " líquidos";
+    $("heroResultado").textContent = c.final;
+    $("heroCusto").textContent = "Custo total: " + brl(c.custoBrl);
+    $("heroSobra").textContent = Number(c.sobraUsd) > 0 ? "Sobra em dólar: " + usd(c.sobraUsd) : "Sem sobra em dólar";
+  } else {
+    $("heroDolar").textContent = "Ao resgatar " + unidades(c.cotas) + ", voltam";
+    $("heroResultado").textContent = c.final;
+    $("heroCusto").textContent = "Custo de saída: " + brl(c.custoBrl);
+    $("heroSobra").textContent = "Inclui a sobra em dólar";
+  }
+}
+
 function mostrarRecibo(resultado) {
   const c = caminhoAtual, compra = c.operacao === "compra", r = resultado.recibo;
   $("reciboTipo").textContent = compra ? "Seus " + brl(c.inicial) + " viram " + usd(c.dolaresUsd) + " e compram" : "Ao resgatar " + unidades(c.cotas) + ", você recebe";
   mostrarResultado(c);
-  $("oQueE").textContent = compra && c.cotas === "0" ? "Depois dos custos ficaram " + usd(c.sobraUsd) + ", e uma cota custa " + usd(r.precoCotaUsd) + ". Tente um valor maior."
-    : compra ? "Cota é um pedaço de fundo. Custa " + usd(r.precoCotaUsd) + "."
+  $("oQueE").textContent = compra && c.cotas === "0" ? "Depois dos custos ficaram " + usd(c.sobraUsd) + ", e uma cota em dólar custa " + usd(r.precoCotaUsd) + ". Tente um valor maior."
+    : compra ? "Cota em dólar é um pedaço de fundo cotado em US$. Cada uma custa " + usd(r.precoCotaUsd) + "."
     : "É o dinheiro que volta para a sua conta, já sem os custos.";
   const massas = contarMassinhas(c.partes), achar = (id) => c.partes.find((p) => p.id === id);
   const cor = (id) => massas.filter((p) => p.id === id).map((p) => ({ ...p, n: 1 }));
@@ -81,7 +107,7 @@ function mostrarDias() {
   if (dia !== estado.dia) marcas.push({ i: dia - 1, texto: "Dia " + dia + ": " + taxa(valores[dia - 1]) });
   desenharLinha($("diasGrafico"), {
     valores, marcas, nomes: valores.map((_, i) => "Dia " + (i + 1)), formatar: taxa,
-    descricao: "Preço do dólar em 30 dias inventados, de " + taxa(Math.min(...valores)) + " a " + taxa(Math.max(...valores)) + ".",
+    descricao: "Preço do dólar em 30 dias, de " + taxa(Math.min(...valores)) + " a " + taxa(Math.max(...valores)) + ".",
     aoEscolher: (i) => { estado.outroDia = i + 1; mostrarDias(); },
   });
   $("diasFrase").textContent = !a || !b ? "Aumente o valor para comparar os dois dias."
@@ -116,7 +142,7 @@ function mostrarParametros() {
   const t = tabelaDoDia(estado.dia), regra = (op) => ({ ...t[op], ...t.cenarios.find((c) => c.id === estado.proposta)[op] });
   const e = regra("compra"), s = regra("resgate");
   const linhas = [
-    ["1", "IOF simulado", pct(e.tributoFracao), pct(s.tributoFracao), "Na compra, sobre o valor em reais, antes da troca"],
+    ["1", "IOF", pct(e.tributoFracao), pct(s.tributoFracao), "Na compra, sobre o valor em reais, antes da troca"],
     ["2", "Dólar do dia", taxa(e.cotacaoReferenciaBrlPorUsd), taxa(s.cotacaoReferenciaBrlPorUsd), "Reais por dólar"],
     ["3", "Spread", pct(e.spreadFracao), pct(s.spreadFracao), "Sobre o dólar do dia"],
     ["4", "Taxa fixa", usd(e.tarifaUsd), usd(s.tarifaUsd), "Em dólar, depois da troca"],
@@ -125,7 +151,7 @@ function mostrarParametros() {
   $("parametros").innerHTML = "<caption>" + nomeProposta(estado.proposta) + ", dia " + estado.dia + ", tabela versão " + escapar(base.versao)
     + "</caption><thead><tr><th scope=col>Ordem</th><th scope=col>O que é</th><th scope=col>Compra</th><th scope=col>Resgate</th><th scope=col>Sobre o quê</th></tr></thead><tbody>"
     + linhas.map(([n, ...c]) => "<tr><td>" + n + "</td><th scope=row>" + c[0] + "</th>" + c.slice(1).map((x) => "<td>" + x + "</td>").join("") + "</tr>").join("") + "</tbody>";
-  $("regras").innerHTML = "<p><strong>Cotas.</strong> " + escapar(base.regraCotas) + "</p><p><strong>Centavos.</strong> " + escapar(base.precisao) + "</p>";
+  $("regras").innerHTML = "<p><strong>Cotas em dólar.</strong> " + escapar(base.regraCotas) + "</p><p><strong>Centavos.</strong> " + escapar(base.precisao) + "</p>";
 }
 
 function montarLink(limite) {
@@ -142,6 +168,7 @@ function render() {
   for (const b of $("presets").children) b.setAttribute("aria-pressed", String(b.dataset.valor === $("aporte").value));
   const chave = (c) => c && [c.inicial, c.cotas, c.custoBrl, c.sobraUsd].join();
   const antes = chave(caminhoCompra);
+  let resultadoAtual = null;
   try {
     const parametros = tabelaDoDia(estado.dia);
     const comprar = (limiteBrl) => simularCompra($("aporte").value, parametros, { cenario: estado.proposta, limiteBrl });
@@ -156,6 +183,7 @@ function render() {
       try { resultado = simularResgate(compra.posicao, parametros, { limiteBrl: limite }); }
       catch (e) { estado.modo = "compra"; aviso = e.message; }
     }
+    resultadoAtual = resultado;
     caminhoCompra = tracarCaminho(compra, adicional(estado.proposta));
     caminhoAtual = resultado === compra ? caminhoCompra : tracarCaminho(resultado);
     atual = { compra, parametros, nome: nomeProposta(estado.proposta), referencia: "Dia " + estado.dia };
@@ -176,6 +204,7 @@ function render() {
     $("oQueE").textContent = "";
     delete $("reciboTitulo").dataset.valor;
   }
+  mostrarHeroResumo(resultadoAtual);
   if (antes !== chave(caminhoCompra)) reiniciarDesafio();
   const compra = estado.modo === "compra";
   $("erro").textContent = aviso;
@@ -191,6 +220,8 @@ function render() {
   mostrarDias();
   mostrarOfertas();
   mostrarParametros();
+  cena3d?.atualizarDados(caminhoAtual);
+  historia?.atualizar();
 }
 
 function atualizarKyc() {
@@ -202,7 +233,7 @@ function atualizarKyc() {
     const url = offline?.materiais[arq + ".txt"] ?? "./materiais/" + arq + ".txt";
     return "<li><span>" + (situacao === "Pendente" ? nome : '<a href="' + url + '" download="' + arq + '.txt">' + nome + "</a>") + "</span><b>" + situacao + "</b></li>";
   }).join("") + "</ul>";
-  $("kycInfo").textContent = { completo: "Conjunto recebido; não equivale a identidade validada.",
+  $("kycInfo").textContent = { completo: "Todos os documentos foram recebidos.",
     pendente: "Falta o comprovante de endereço. Peça o documento a Pessoa Alfa.",
     revisao: "O comprovante está em nome de Pessoa Beta. Peça a correção." }[caso];
 }
@@ -220,17 +251,39 @@ function restaurar() {
   if (q.get("operacao") === "resgate") estado.modo = "resgate";
 }
 function mostrarMarca() {
+  const longe = !heroVisivel && !reciboVisivel;
   $("marca").classList.toggle("longe", longe);
   $("marcaTexto").textContent = longe && caminhoCompra ? brl(caminhoCompra.inicial) + " viram " + caminhoCompra.final : "Quanto vira em dólar?";
 }
 function irAoRecibo() {
-  $("simular").scrollIntoView({ block: "start" });
+  $("recibo-bloco").scrollIntoView({ block: "start" });
   $("reciboTitulo").focus({ preventScroll: true });
 }
 function mudarAporte() {
   estado.modo = "compra";
   if (estado.proposta === "C") estado.proposta = "ipe";
   render();
+}
+
+// Parallax suave de mouse para ilustrações da Lina (sombras projetadas movem em 1/4 da velocidade via CSS)
+function iniciarParallaxMouse() {
+  const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let pendente = false, nx = 0, ny = 0;
+  const aplicar = () => {
+    pendente = false;
+    document.documentElement.style.setProperty("--px", nx.toFixed(4));
+    document.documentElement.style.setProperty("--py", ny.toFixed(4));
+  };
+  window.addEventListener("pointermove", (e) => {
+    if (reduzido.matches) return;
+    nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    if (!pendente) { pendente = true; requestAnimationFrame(aplicar); }
+  }, { passive: true });
+  window.addEventListener("pointerleave", () => {
+    nx = 0; ny = 0;
+    if (!pendente) { pendente = true; requestAnimationFrame(aplicar); }
+  }, { passive: true });
 }
 
 // Os botões só respondem depois dos dados. O que a pessoa digitou antes disso entra no primeiro cálculo.
@@ -241,9 +294,15 @@ try {
   $("erro").textContent = "Não foi possível abrir os dados. Recarregue a página ou use o arquivo simulador-glina.html.";
   throw e;
 }
+
+cena3d = iniciarCena3D($("cena3d"), $("experiencia"));
+historia = iniciarHistoria(() => caminhoCompra, cena3d, () => irAoRecibo());
+iniciarParallaxMouse();
+
 restaurar();
 render();
 atualizarKyc();
+
 $("aporte").oninput = mudarAporte;
 $("presets").onclick = (e) => { if (e.target.dataset.valor) { $("aporte").value = e.target.dataset.valor; mudarAporte(); } };
 $("limite").oninput = () => render();
@@ -278,16 +337,14 @@ const abrirMenu = (aberto) => { $("menu").setAttribute("aria-expanded", String(a
 $("menu").onclick = () => abrirMenu($("menu").getAttribute("aria-expanded") === "false");
 $("secoes").onclick = () => abrirMenu(false);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("secoes").classList.contains("aberto")) { abrirMenu(false); $("menu").focus(); } });
-// Longe do recibo, o topo responde à pergunta do site com a simulação atual.
-new IntersectionObserver(([e]) => { longe = !e.isIntersecting; mostrarMarca(); }).observe($("recibo"));
 
+// Longe do simulador e do recibo, o topo responde à pergunta do site com a simulação atual.
+new IntersectionObserver(([e]) => { heroVisivel = e.isIntersecting; mostrarMarca(); }).observe($("simular"));
+new IntersectionObserver(([e]) => { reciboVisivel = e.isIntersecting; mostrarMarca(); }).observe($("recibo"));
 
 const carteira = iniciarCarteira(() => atual);
 $("iniciarRodada").onclick = carteira.nova;
 iniciarPainel(carteira.listar);
 reiniciarDesafio = iniciarDesafio($("desafio"), () => caminhoCompra);
-$("abrirHistoria").onclick = iniciarHistoria(() => caminhoCompra, () => {
-  $("explica").scrollIntoView({ block: "start" });
-  $("desafio").querySelector("button").focus({ preventScroll: true });
-});
+$("abrirHistoria").onclick = () => historia.abrir();
 document.documentElement.dataset.pronto = "";

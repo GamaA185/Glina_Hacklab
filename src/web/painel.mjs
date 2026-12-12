@@ -12,9 +12,9 @@ function desenharAno(posicao) {
   const pontos = trajetoria(posicao), inicial = Number(posicao.compra.precoCotaUsd);
   const valores = [inicial, ...pontos.map((p) => Number(p.preco))];
   const nomes = ["Compra", ...pontos.map((p) => p.mes)];
-  desenharLinha($("buyChart"), {
+  desenharLinha($("dolarChart"), {
     valores, nomes, formatar: usd,
-    descricao: "Preço da cota em doze meses inventados. Começa em " + usd(inicial) + " e termina em " + usd(valores[12]) + ".",
+    descricao: "Preço da cota em dólar em doze meses. Começa em " + usd(inicial) + " e termina em " + usd(valores[12]) + ".",
     marcas: [{ i: 0, texto: usd(inicial), classe: "doRecibo" }, { i: 12, texto: usd(valores[12]) }],
   });
   $("anoTabela").innerHTML = nomes.map((n, i) => "<tr><th scope=row>" + escapar(n) + "</th><td>" + usd(valores[i]) + "</td></tr>").join("");
@@ -22,7 +22,8 @@ function desenharAno(posicao) {
 
 function desenharExtrato(posicoes) {
   const eventos = posicoes.flatMap((p) => {
-    const itens = [{ titulo: p.estado === "aguardando" ? "Pix aguardando confirmação" : "Compra paga com Pix simulado",
+    const meio = p.pagamento?.nome ?? "Pix";
+    const itens = [{ titulo: p.estado === "aguardando" ? "Pagamento aguardando confirmação" : "Compra paga com " + meio,
       detalhe: unidades(p.posicao.cotas) + " pela " + p.nome, valor: "− " + brl(p.compra.aporteBrl), quando: p.comprada ?? p.criada }];
     if (p.venda?.recibo) itens.push({ titulo: "Resgate", detalhe: unidades(p.posicao.cotas) + " de volta",
       valor: "+ " + brl(p.venda.recibo.recebidoBrl), quando: p.encerrada });

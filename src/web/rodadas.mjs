@@ -4,7 +4,7 @@ import { simularResgate } from "./motor.mjs";
 const D = DecimalJs.clone({ precision: 60, rounding: DecimalJs.ROUND_HALF_UP });
 export const mercados = {
   base: { nome: "Mesmas condições", dolar: "1", cota: "1" },
-  anual: { nome: "Um dos 12 meses inventados" },
+  anual: { nome: "Projeção de 12 meses" },
   alta: { nome: "Dólar sobe 10%", dolar: "1.10", cota: "1" },
   baixa: { nome: "Dólar cai 10%", dolar: "0.90", cota: "1" },
   cota: { nome: "Cota sobe 5%", dolar: "1", cota: "1.05" },
@@ -26,9 +26,26 @@ export function prepararRodada(contexto, id, agora) {
   };
 }
 
-export function confirmarPix(rodada, agora) {
+export const MEIOS_PAGAMENTO = {
+  pix: { id: "pix", nome: "Pix", curto: "Pix", detalhe: "Transferência instantânea" },
+  cartao_credito: { id: "cartao_credito", nome: "Cartão de crédito", curto: "Cartão (crédito)", detalhe: "Crédito à vista · final 4242" },
+  cartao_debito: { id: "cartao_debito", nome: "Cartão de débito", curto: "Cartão (débito)", detalhe: "Débito em conta · final 4242" },
+};
+
+export function confirmarPagamento(rodada, agora, meio = "pix") {
   if (rodada.estado !== "aguardando") return rodada;
-  return { ...rodada, estado: "aberta", comprada: agora };
+  const escolha = MEIOS_PAGAMENTO[meio];
+  if (!escolha) throw Error("Escolha Pix ou cartão para confirmar.");
+  return {
+    ...rodada,
+    estado: "aberta",
+    comprada: agora,
+    pagamento: { metodo: escolha.id, nome: escolha.nome, curto: escolha.curto, detalhe: escolha.detalhe },
+  };
+}
+
+export function confirmarPix(rodada, agora) {
+  return confirmarPagamento(rodada, agora, "pix");
 }
 
 function decimalDigitado(texto, nome) {

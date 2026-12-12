@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { simularCompra } from "../src/web/motor.mjs";
 import { tabelaPropostas } from "../src/web/propostas.mjs";
-import { prepararRodada, confirmarPix, projetarSaida, resgatarRodada } from "../src/web/rodadas.mjs";
+import { prepararRodada, confirmarPix, confirmarPagamento, projetarSaida, resgatarRodada } from "../src/web/rodadas.mjs";
 
 const base = JSON.parse(readFileSync(new URL("../src/web/dados/parametros-v1.json", import.meta.url)));
 function contexto(valor = "10200", cenario = "ipe", ref = { venda: "5.00", compra: "5.00" }) {
@@ -54,7 +54,7 @@ test("regras inválidas não encerram a rodada e zero cotas não gera um Pix", (
   assert.throws(() => nova(contexto("102")), /ao menos uma cota/);
 });
 
-test("Buyiticoinn varia por posição, conserva a trajetória e resgata pelo mês escolhido", async () => {
+test("a trajetória de 12 meses da cota em dólar varia por posição, conserva a trajetória e resgata pelo mês escolhido", async () => {
   const { trajetoria } = await import("../src/web/rodadas.mjs");
   const r = confirmarPix(nova(), "agora");
   const finais = new Set();
@@ -74,4 +74,19 @@ test("Buyiticoinn varia por posição, conserva a trajetória e resgata pelo mê
   assert.equal(venda.regras.precoCotaUsd,trajetoria(r)[2].preco);
   assert.equal(venda.mes,trajetoria(r)[2].mes);
   assert.throws(() => projetarSaida(r,"anual",{mes:"13"}));
+});
+
+test("confirma pagamento simulado por Pix, cartão de crédito ou débito e rejeita meio desconhecido", () => {
+  const p = nova();
+  const credito = confirmarPagamento(p, "2026-01-02", "cartao_credito");
+  assert.equal(credito.estado, "aberta");
+  assert.equal(credito.pagamento.metodo, "cartao_credito");
+  assert.match(credito.pagamento.nome, /crédito/i);
+
+  const debito = confirmarPagamento(p, "2026-01-02", "cartao_debito");
+  assert.equal(debito.estado, "aberta");
+  assert.equal(debito.pagamento.metodo, "cartao_debito");
+  assert.match(debito.pagamento.nome, /débito/i);
+
+  assert.throws(() => confirmarPagamento(p, "2026-01-02", "boleto"));
 });
